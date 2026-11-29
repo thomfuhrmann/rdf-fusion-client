@@ -12,6 +12,6 @@ pub async fn create_rdf_fusion_client(
     settings: JsEngineConfig,
 ) -> Result<(), JsValue> {
     let context = create_http_parquet_context(url, encoding, settings).await?;
-    let store = JsStore::new(context);
+    let _store = JsStore::new(context);
     Ok(())
 }
