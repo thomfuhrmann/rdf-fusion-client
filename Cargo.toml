@@ -1,22 +1,60 @@
-[package]
-name = "rdf-fusion-client"
+[workspace]
+members = ["geordf-fusion", "wasm"]
+
+resolver = "2"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
+authors = ["Thomas Fuhrmann <thomas.fuhrmann@geosphere.at>"]
+license = "Apache-2.0"
+rust-version = "1.100"
+repository = "https://github.om/thomfuhrmann/rdf-fusion-client"
+homepage = "https://gis.geosphere.at"
 
-[dependencies]
+[workspace.dependencies]
 a5-geozarr = { git = "https://github.com/thomfuhrmann/a5-geozarr.git", version = "0.1.0" }
 anyhow = "1.0.104"
 async-trait = "0.1.92"
-datafusion = "55.2.0"
+console_error_panic_hook = "0.1"
+datafusion = "55.3.0"
 futures = "0.3.34"
 ndarray = "0.17.2"
-rdf-fusion = "0.3.1"
+rdf-fusion = { git = "https://github.com/tschwarzinger/rdf-fusion" }
+rdf-fusion-wasm = { git = "https://github.com/tschwarzinger/rdf-fusion" }
 reqwest = { version = "0.13.5", features = ["stream", "json"] }
 serde = "1.0.229"
 serde_json = "1.0.154"
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["full"] }
+tokio = { version = "1.54.1", features = ["rt", "sync", "macros"] }
 url = "2.5.8"
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
 
-[dev-dependencies]
+[workspace.dev-dependencies]
 insta = "1.49.0"
+
+[workspace.lints.clippy]
+# Detects large stack-allocated futures that may cause stack overflow crashes (see threshold in clippy.toml)
+large_futures = "warn"
+used_underscore_binding = "warn"
+or_fun_call = "warn"
+unnecessary_lazy_evaluations = "warn"
+uninlined_format_args = "warn"
+clone_on_ref_ptr = "warn"
+await_holding_lock = "warn"
+await_holding_refcell_ref = "warn"
+disallowed_types = "warn"
+disallowed_methods = "warn"
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(datafusion_coop, values("tokio", "tokio_fallback", "per_stream"))',
+    "cfg(tarpaulin)",
+    "cfg(tarpaulin_include)",
+] }
+unused_qualifications = "deny"
+
+[workspace.lints.cargo]
+unused_dependencies = "deny"
+unused_workspace_dependencies = "deny"

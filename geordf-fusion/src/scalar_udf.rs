@@ -153,10 +153,7 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                 };
                 let query_coords: HashMap<String, QuerySelection> =
                     serde_json::from_str(&datum_str).map_err(|e| {
-                        DataFusionError::Execution(format!(
-                            "Failed to parse QueryCoords JSON: {}",
-                            e
-                        ))
+                        DataFusionError::Execution(format!("Failed to parse QueryCoords JSON: {e}"))
                     })?;
 
                 // parse data variable
@@ -195,7 +192,7 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                             .into_iter()
                             .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
                             .collect::<Result<Vec<_>, _>>()
-                            .map_err(|e| DataFusionError::External(e))?;
+                            .map_err(DataFusionError::External)?;
                         let array = RdfLiteral::into_unknown_family_array(literals)?;
                         let tf_arr = self
                             .encodings

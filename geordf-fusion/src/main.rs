@@ -2,16 +2,16 @@ use a5_geozarr::query::QueryCoordsBuilder;
 use anyhow::Context;
 use datafusion::logical_expr::async_udf::AsyncScalarUDF;
 use futures::StreamExt;
+use geordf_fusion::scalar_udf::A5GeoZarrUdf;
 use rdf_fusion::common::RdfFormat;
 use rdf_fusion::execution::results::QueryResults;
 use rdf_fusion::storage::rdf_files::RdfFileScanOptions;
 use rdf_fusion::store::Store;
-use rdf_fusion_client::scalar_udf::A5GeoZarrUdf;
 use std::sync::Arc;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
-    let store = Store::new_in_memory().await;
+    let store = Store::new_in_memory();
     let file = tokio::fs::File::open("./data/a5_15_hzb_fid_13987_uncompact.ttl")
         .await
         .context("Could not find Turtle file")?;
@@ -20,7 +20,7 @@ pub async fn main() -> anyhow::Result<()> {
         .await?;
 
     let context = store.context();
-    context.functions().register_udf(Arc::new(
+    let _ = context.functions().register_udf(Arc::new(
         AsyncScalarUDF::new(Arc::new(A5GeoZarrUdf::new(context.encodings().clone())))
             .into_scalar_udf(),
     ));
@@ -41,13 +41,13 @@ pub async fn main() -> anyhow::Result<()> {
     PREFIX a5: <https://a5geo.org/>
     PREFIX hzb: <https://resource.geosphere.at/hzb/>
 
-    SELECT ?cell (<https://geosphere.at/fetchGeoZarr>(?cell, '{}', 'RR') AS ?cellValue)
+    SELECT ?cell (<https://geosphere.at/fetchGeoZarr>(?cell, '{json_coords}', 'RR') AS ?cellValue)
     WHERE {{
         hzb:2-370-87-25-0-0-0-0-0 a5:hasCell ?cell .
     }}
-    "#,
-        json_coords
+    "#
     );
+
     let result = store.query(&query).await?;
 
     if let QueryResults::Solutions(mut stream) = result {
