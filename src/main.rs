@@ -70,7 +70,6 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
-    use datafusion::datasource::listing::ListingTableUrl;
     use insta::assert_snapshot;
     use rdf_fusion::common::RdfFormat;
     use rdf_fusion::execution::results::QueryResultsFormat;
@@ -136,19 +135,27 @@ mod tests {
             };
             let mut url = Url::from_file_path(absolute_path).unwrap().to_string();
             // A trailing `/` denotes a directory, which `Url::from_file_path` drops.
-            // if location.ends_with('/') && !url.ends_with('/') {
-            //     url.push('/');
-            // }
+            if location.ends_with('/') && !url.ends_with('/') {
+                url.push('/');
+            }
             Ok(url)
         }
     }
 
     #[test]
     fn test_resolve() -> Result<(), Box<dyn std::error::Error>> {
-        let location_str = resolve_location(&"file:///home/thomas/Downloads/test/")?;
+        let location_str = resolve_location(&"s3a://webgis.geoinformation.dev:9000/rdf-fusion")?;
         let location_url = Url::parse(&location_str)?;
 
-        println!("{location_url}");
+        let base_url = Url::parse(&location_url[..url::Position::AfterPort])?;
+
+        let object_store_url = format!(
+            "{}://{}",
+            base_url.scheme(),
+            &base_url[url::Position::BeforeHost..url::Position::AfterPort],
+        );
+
+        println!("{object_store_url}");
         Ok(())
     }
 }
