@@ -19,7 +19,6 @@ datafusion.workspace = true
 url.workspace = true
 tokio.workspace = true
 a5-geozarr.workspace = true
-anyhow.workspace = true
 async-trait.workspace = true
 futures.workspace = true
 ndarray.workspace = true

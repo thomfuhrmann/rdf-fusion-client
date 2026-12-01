@@ -13,8 +13,7 @@ repository = "https://github.om/thomfuhrmann/rdf-fusion-client"
 homepage = "https://gis.geosphere.at"
 
 [workspace.dependencies]
-a5-geozarr = { git = "https://github.com/thomfuhrmann/a5-geozarr.git", version = "0.1.0" }
-anyhow = "1.0.104"
+a5-geozarr = { git = "https://github.com/thomfuhrmann/a5-geozarr.git" }
 async-trait = "0.1.92"
 console_error_panic_hook = "0.1"
 datafusion = "55.3.0"
@@ -31,11 +30,16 @@ url = "2.5.8"
 wasm-bindgen = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
 
-[workspace.dev-dependencies]
-insta = "1.49.0"
+[patch."https://github.com/tschwarzinger/rdf-fusion"]
+rdf-fusion = { git = "https://github.com/thomfuhrmann/rdf-fusion.git" }
+rdf-fusion-wasm = { git = "https://github.com/thomfuhrmann/rdf-fusion.git" }
+
+[patch.crates-io]
+icechunk = { git = "https://github.com/thomfuhrmann/icechunk.git" }
+icechunk-storage = { git = "https://github.com/thomfuhrmann/icechunk.git" }
+zarrs_object_store = { git = "https://github.com/thomfuhrmann/zarrs_object_store.git" }
 
 [workspace.lints.clippy]
-# Detects large stack-allocated futures that may cause stack overflow crashes (see threshold in clippy.toml)
 large_futures = "warn"
 used_underscore_binding = "warn"
 or_fun_call = "warn"

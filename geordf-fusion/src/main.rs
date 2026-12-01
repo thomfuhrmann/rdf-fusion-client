@@ -1,5 +1,4 @@
 use a5_geozarr::query::QueryCoordsBuilder;
-use anyhow::Context;
 use datafusion::logical_expr::async_udf::AsyncScalarUDF;
 use futures::StreamExt;
 use geordf_fusion::scalar_udf::A5GeoZarrUdf;
@@ -9,12 +8,15 @@ use rdf_fusion::storage::rdf_files::RdfFileScanOptions;
 use rdf_fusion::store::Store;
 use std::sync::Arc;
 
-#[tokio::main]
-pub async fn main() -> anyhow::Result<()> {
+pub fn main() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub async fn run() -> anyhow::Result<()> {
     let store = Store::new_in_memory();
     let file = tokio::fs::File::open("./data/a5_15_hzb_fid_13987_uncompact.ttl")
         .await
-        .context("Could not find Turtle file")?;
+        .unwrap();
+
     store
         .load_from_reader(file, RdfFileScanOptions::with_format(RdfFormat::Turtle))
         .await?;
@@ -31,7 +33,7 @@ pub async fn main() -> anyhow::Result<()> {
             Some("2025-11-01T00:00:00Z"),
             Some("2025-12-01T00:00:00Z"),
         )
-        .context("Could not build query coordinates")?
+        .unwrap()
         .build();
 
     let json_coords = serde_json::to_string(&query_coords).unwrap();

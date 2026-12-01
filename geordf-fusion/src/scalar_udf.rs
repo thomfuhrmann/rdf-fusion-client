@@ -1,4 +1,4 @@
-use a5_geozarr::client::{GeoZarrClient, SampledData, StoreType};
+use a5_geozarr::client::{DataQuery, GeoZarrClient, SampledData, StoreTarget, StoreType};
 use a5_geozarr::query::QuerySelection;
 use async_trait::async_trait;
 use datafusion::arrow::array::Array;
@@ -23,19 +23,12 @@ use rdf_fusion::functions::scalar::signature::SparqlUDFTypeSignatureBuilder;
 use std::collections::HashMap;
 use std::fmt::{Debug, Formatter};
 use std::hash::Hasher;
-use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
 use thiserror::Error;
 use url::Url;
 
 use crate::tensor::RdfLiteral;
-
-pub(crate) fn get_path(relative: &str) -> PathBuf {
-    let fixture_path = Path::new(relative).canonicalize().expect("should work");
-    let manifest_path = Path::new(env!("CARGO_MANIFEST_DIR"));
-    manifest_path.join(fixture_path)
-}
 
 #[derive(Clone)]
 pub struct A5GeoZarrUdf {
@@ -95,7 +88,9 @@ impl ScalarUDFImpl for A5GeoZarrUdf {
     }
 
     fn return_type(&self, arg_types: &[DataType]) -> DFResult<DataType> {
-        match detect_encoding_from_types(&self.encodings, arg_types)? {
+        let encoding = detect_encoding_from_types(&self.encodings, arg_types)?;
+
+        match encoding {
             Some(EncodingName::TypedFamily) => {
                 Ok(self.encodings.typed_family().data_type().clone())
             }
@@ -165,44 +160,51 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                     ));
                 };
 
-                let path = get_path("data/spartacus.icechunk.zarr");
-                let url = Url::from_file_path(path).map_err(|_| {
+                let url = Url::from_str(
+                    "https://webgis.geoinformation.dev/rdf-fusion/digital_twin/parquet/",
+                )
+                .map_err(|_| {
                     DataFusionError::Execution("Could not parse object store URL".into())
                 })?;
 
                 let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
                     .map_err(|e| DataFusionError::External(Box::new(e)))?;
 
+                let query_data = DataQuery::new(&cell_ids, &data_var, query_coords);
+                let store_target =
+                    StoreTarget::new(&url, None, StoreType::Icechunk, Some(&virtual_chunks_url));
                 let (data, coords) = self
                     .geozarr_client
-                    .fetch_data(
-                        &url,
-                        &cell_ids,
-                        &data_var,
-                        query_coords,
-                        StoreType::Icechunk,
-                        Some(&virtual_chunks_url),
-                    )
+                    .fetch_data(store_target, query_data)
                     .await
-                    .map_err(|e| DataFusionError::External(Box::new(e)))?;
+                    .unwrap();
 
-                match data {
-                    SampledData::I32(data) => {
-                        let literals = data
-                            .into_iter()
-                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
-                            .collect::<Result<Vec<_>, _>>()
-                            .map_err(DataFusionError::External)?;
-                        let array = RdfLiteral::into_unknown_family_array(literals)?;
-                        let tf_arr = self
-                            .encodings
-                            .typed_family()
-                            .create_array_from_family(array)?;
+                // .map_err(|e| {
+                //     DataFusionError::External(Box::new(std::io::Error::other(e.to_string())))
+                // })?;
 
-                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
-                    }
-                    _ => return Err(DataFusionError::Execution("Unexpected data type".into())),
-                }
+                // match data {
+                //     SampledData::I32(data) => {
+                //         let literals = data
+                //             .into_iter()
+                //             .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                //             .collect::<Result<Vec<_>, _>>()
+                //             .map_err(|e| {
+                //                 DataFusionError::External(Box::new(std::io::Error::other(
+                //                     e.to_string(),
+                //                 )))
+                //             })?;
+                //         let array = RdfLiteral::into_unknown_family_array(literals)?;
+                //         let tf_arr = self
+                //             .encodings
+                //             .typed_family()
+                //             .create_array_from_family(array)?;
+
+                //         Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                //     }
+                //     _ => return Err(DataFusionError::Execution("Unexpected data type".into())),
+                // }
+                Err(DataFusionError::Execution("Something".into()))
             }
             _ => exec_err!("A5GeoZarrUdf was called with an unsupported encoding"),
         }
@@ -270,5 +272,17 @@ fn unwrap_string(datum: EncodingDatum<TypedFamilyEncoding>, num_rows: usize) -> 
         }
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::scalar_udf::A5GeoZarrUdf;
+
+    fn assert_send_sync<T: Send + Sync>() {}
+
+    #[test]
+    fn test_send() {
+        assert_send_sync::<A5GeoZarrUdf>();
     }
 }
