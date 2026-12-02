@@ -1,6 +1,5 @@
 [workspace]
 members = ["geordf-fusion", "wasm"]
-
 resolver = "2"
 
 [workspace.package]
@@ -30,6 +29,7 @@ tokio = { version = "1.54.1", features = ["rt", "sync", "macros"] }
 url = "2.5.8"
 wasm-bindgen = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
+wasm-bindgen-test = "0.3.80"
 
 [patch."https://github.com/tschwarzinger/rdf-fusion"]
 rdf-fusion = { git = "https://github.com/thomfuhrmann/rdf-fusion.git" }

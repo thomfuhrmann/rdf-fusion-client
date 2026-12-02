@@ -962,12 +962,12 @@ dependencies = [
 
 [[package]]
 name = "backon"
-version = "1.6.0"
+version = "1.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cffb0e931875b666fc4fcb20fee52e9bbd1ef836fd9e9e04ec21555f9f85f7ef"
+checksum = "aa51bf3329e243b4ceebb25fddaa797b3e2d225c733b215548ffd1fa99294d5d"
 dependencies = [
  "fastrand",
- "gloo-timers",
+ "gloo-timers 0.4.1",
  "tokio",
 ]
 
@@ -3113,6 +3113,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "gloo-timers"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4460540da666acdb5722b2a62ac47d18f627fcfc0c728d04dc7226b3f6d40a7"
+dependencies = [
+ "futures-channel",
+ "futures-core",
+ "js-sys",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "group"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3376,7 +3388,7 @@ dependencies = [
  "flexbuffers",
  "futures",
  "getrandom 0.4.3",
- "gloo-timers",
+ "gloo-timers 0.3.0",
  "icechunk-arrow-object-store",
  "icechunk-format",
  "icechunk-s3",
@@ -5254,7 +5266,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "datafusion",
  "futures",
@@ -5279,7 +5291,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-common"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "datafusion",
  "itertools 0.15.0",
@@ -5296,7 +5308,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-compute"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "datafusion",
  "rdf-fusion-common",
@@ -5307,7 +5319,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-encoding"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5319,7 +5331,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-execution"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5344,7 +5356,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-extensions"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5357,7 +5369,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-functions"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "arrow-string",
  "async-trait",
@@ -5382,7 +5394,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-logical"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "datafusion",
  "futures",
@@ -5396,7 +5408,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-physical"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5411,7 +5423,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-sparql-parser"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "codespan-reporting",
  "datafusion-common",
@@ -5428,7 +5440,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-storage"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -5452,7 +5464,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-storage-deltalake"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5481,7 +5493,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-storage-parquet"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5505,7 +5517,7 @@ dependencies = [
 [[package]]
 name = "rdf-fusion-wasm"
 version = "0.4.0-dev"
-source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#5bf74c817417771c8c70d5fc32c8ec027fb30060"
+source = "git+https://github.com/thomfuhrmann/rdf-fusion.git#dcb86ba2d909739ba269f0c2a0123ae2bdc47d46"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -5816,9 +5828,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
  "aws-lc-rs",
  "once_cell",

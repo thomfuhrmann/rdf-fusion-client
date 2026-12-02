@@ -65,7 +65,7 @@ pub async fn run() -> anyhow::Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use std::env;
     use std::path::PathBuf;

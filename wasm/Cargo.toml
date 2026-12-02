@@ -27,7 +27,7 @@ wasm-bindgen-futures.workspace = true
 workspace = true
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3"
+wasm-bindgen-test.workspace = true
 
 [package.metadata.wasm-pack.profile.dev]
 wasm-opt = ["--all-features"]

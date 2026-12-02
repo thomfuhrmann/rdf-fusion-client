@@ -22,7 +22,6 @@ pub async fn create_rdf_fusion_client(url: &str) -> Result<JsStore, JsValue> {
 
 #[cfg(test)]
 mod tests {
-    use geordf_fusion::scalar_udf::A5GeoZarrUdf;
     use wasm_bindgen::JsValue;
     use wasm_bindgen_test::wasm_bindgen_test;
 
