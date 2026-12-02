@@ -1,17 +1,16 @@
-use a5_geozarr::query::QueryCoordsBuilder;
-use datafusion::logical_expr::async_udf::AsyncScalarUDF;
-use futures::StreamExt;
-use geordf_fusion::scalar_udf::A5GeoZarrUdf;
-use rdf_fusion::common::RdfFormat;
-use rdf_fusion::execution::results::QueryResults;
-use rdf_fusion::storage::rdf_files::RdfFileScanOptions;
-use rdf_fusion::store::Store;
-use std::sync::Arc;
-
 pub fn main() {}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub async fn run() -> anyhow::Result<()> {
+    use a5_geozarr::query::QueryCoordsBuilder;
+    use datafusion::logical_expr::async_udf::AsyncScalarUDF;
+    use futures::StreamExt;
+    use geordf_fusion::scalar_udf::A5GeoZarrUdf;
+    use rdf_fusion::common::RdfFormat;
+    use rdf_fusion::execution::results::QueryResults;
+    use rdf_fusion::storage::rdf_files::RdfFileScanOptions;
+    use rdf_fusion::store::Store;
+    use std::sync::Arc;
     let store = Store::new_in_memory();
     let file = tokio::fs::File::open("./data/a5_15_hzb_fid_13987_uncompact.ttl")
         .await

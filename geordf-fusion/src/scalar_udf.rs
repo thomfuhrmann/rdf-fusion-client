@@ -1,5 +1,5 @@
-use a5_geozarr::client::{DataQuery, GeoZarrClient, SampledData, StoreTarget, StoreType};
-use a5_geozarr::query::QuerySelection;
+use a5_geozarr::client::{GeoZarrClient, SampledData, StoreType};
+use a5_geozarr::query::{DataQuery, QuerySelection, StoreTarget};
 use async_trait::async_trait;
 use datafusion::arrow::array::Array;
 use datafusion::arrow::array::AsArray;
@@ -131,11 +131,11 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                                 .iter()
                                 .flatten()
                                 .filter_map(|s| cell_id_from_url(s).ok())
-                                .collect::<Vec<_>>(),
-                            _ => Vec::new(),
+                                .collect::<Arc<[u64]>>(),
+                            _ => Arc::from([]),
                         }
                     } else {
-                        Vec::new()
+                        Arc::from([])
                     };
 
                 // parse query coordinates
@@ -170,41 +170,31 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                 let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
                     .map_err(|e| DataFusionError::External(Box::new(e)))?;
 
+                let query_data = DataQuery::new(cell_ids, data_var, query_coords);
+                let store_target =
+                    StoreTarget::new(url, None, StoreType::Icechunk, Some(virtual_chunks_url));
+
                 #[cfg(target_arch = "wasm32")]
-                let (data, coords) = Box::pin(async move {
-                    let (tx, rx) = futures::channel::oneshot::channel();
-                    let query_data = DataQuery::new(&cell_ids, &data_var, query_coords);
-                    let store_target = StoreTarget::new(
-                        &url,
-                        None,
-                        StoreType::Icechunk,
-                        Some(&virtual_chunks_url),
-                    );
+                let (data, coords) = {
+                    let client = Arc::clone(&self.geozarr_client);
+                    Box::pin(async move {
+                        let (tx, rx) = futures::channel::oneshot::channel();
 
-                    wasm_bindgen_futures::spawn_local(async move {
-                        let res = self
-                            .geozarr_client
-                            .fetch_data(store_target, query_data)
-                            .await
-                            .unwrap();
-                        let _ = tx.send(res);
-                    });
+                        // this is necessary because the future returned by fetch_data is !Send
+                        wasm_bindgen_futures::spawn_local(async move {
+                            let res = client.fetch_data(store_target, query_data).await.unwrap();
+                            let _ = tx.send(res);
+                        });
 
-                    let data = rx.await.unwrap();
+                        let data = rx.await.unwrap();
 
-                    data
-                })
-                .await;
+                        data
+                    })
+                    .await
+                };
 
                 #[cfg(not(target_arch = "wasm32"))]
                 let (data, coords) = {
-                    let query_data = DataQuery::new(&cell_ids, &data_var, query_coords);
-                    let store_target = StoreTarget::new(
-                        &url,
-                        None,
-                        StoreType::Icechunk,
-                        Some(&virtual_chunks_url),
-                    );
                     self.geozarr_client
                         .fetch_data(store_target, query_data)
                         .await
