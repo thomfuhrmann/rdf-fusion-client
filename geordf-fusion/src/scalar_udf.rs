@@ -161,7 +161,7 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                 };
 
                 let url = Url::from_str(
-                    "https://webgis.geoinformation.dev/rdf-fusion/digital_twin/parquet/",
+                    "https://webgis.geoinformation.dev/geozarr/spartacus.icechunk.zarr",
                 )
                 .map_err(|_| {
                     DataFusionError::Execution("Could not parse object store URL".into())

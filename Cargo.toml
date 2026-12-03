@@ -16,7 +16,7 @@ anyhow = "1.0.105"
 a5-geozarr = { git = "https://github.com/thomfuhrmann/a5-geozarr.git" }
 async-trait = "0.1.92"
 console_error_panic_hook = "0.1"
-datafusion = "55.3.0"
+datafusion = "56.0.0"
 futures = "0.3.34"
 ndarray = "0.17.2"
 rdf-fusion = { git = "https://github.com/tschwarzinger/rdf-fusion" }
@@ -39,6 +39,10 @@ rdf-fusion-wasm = { git = "https://github.com/thomfuhrmann/rdf-fusion.git" }
 icechunk = { git = "https://github.com/thomfuhrmann/icechunk.git" }
 icechunk-storage = { git = "https://github.com/thomfuhrmann/icechunk.git" }
 zarrs_object_store = { git = "https://github.com/thomfuhrmann/zarrs_object_store.git" }
+
+[profile.test]
+opt-level = 0
+debug = 0
 
 [workspace.lints.clippy]
 large_futures = "warn"
