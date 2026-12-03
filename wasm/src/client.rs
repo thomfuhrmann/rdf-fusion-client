@@ -46,7 +46,7 @@ mod tests {
         let query_coords = QueryCoordsBuilder::new()
             .insert_range_dt_str(
                 "time",
-                Some("2025-11-01T00:00:00Z"),
+                Some("2025-09-01T00:00:00Z"),
                 Some("2025-12-01T00:00:00Z"),
             )
             .unwrap()

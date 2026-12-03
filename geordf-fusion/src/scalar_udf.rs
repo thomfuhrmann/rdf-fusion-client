@@ -160,12 +160,11 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                     ));
                 };
 
-                let url = Url::from_str(
-                    "https://webgis.geoinformation.dev/geozarr/spartacus.icechunk.zarr",
-                )
-                .map_err(|_| {
-                    DataFusionError::Execution("Could not parse object store URL".into())
-                })?;
+                let url =
+                    Url::parse("https://webgis.geoinformation.dev/geozarr/spartacus.icechunk.zarr")
+                        .map_err(|_| {
+                            DataFusionError::Execution("Could not parse object store URL".into())
+                        })?;
 
                 let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
                     .map_err(|e| DataFusionError::External(Box::new(e)))?;
