@@ -131,11 +131,11 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                                 .iter()
                                 .flatten()
                                 .filter_map(|s| cell_id_from_url(s).ok())
-                                .collect::<Arc<[u64]>>(),
-                            _ => Arc::from([]),
+                                .collect::<Vec<u64>>(),
+                            _ => vec![],
                         }
                     } else {
-                        Arc::from([])
+                        vec![]
                     };
 
                 // parse query coordinates
@@ -160,18 +160,20 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                     ));
                 };
 
-                let url =
-                    Url::parse("https://webgis.geoinformation.dev/geozarr/spartacus.icechunk.zarr")
-                        .map_err(|_| {
-                            DataFusionError::Execution("Could not parse object store URL".into())
-                        })?;
+                let url = Url::parse(
+                    "https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr",
+                )
+                .map_err(|_| {
+                    DataFusionError::Execution("Could not parse object store URL".into())
+                })?;
 
-                let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
-                    .map_err(|e| DataFusionError::External(Box::new(e)))?;
+                // let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
+                //     .map_err(|e| DataFusionError::External(Box::new(e)))?;
 
                 let query_data = DataQuery::new(cell_ids, data_var, query_coords);
-                let store_target =
-                    StoreTarget::new(url, None, StoreType::Icechunk, Some(virtual_chunks_url));
+                // let store_target =
+                //     StoreTarget::new(url, None, StoreType::Icechunk, Some(virtual_chunks_url));
+                let store_target = StoreTarget::new(url, None, StoreType::Icechunk, None);
 
                 #[cfg(target_arch = "wasm32")]
                 let (data, coords) = {
