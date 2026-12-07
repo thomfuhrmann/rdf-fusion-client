@@ -169,10 +169,10 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
 
                 // let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
                 //     .map_err(|e| DataFusionError::External(Box::new(e)))?;
-
-                let query_data = DataQuery::new(cell_ids, data_var, query_coords);
                 // let store_target =
                 //     StoreTarget::new(url, None, StoreType::Icechunk, Some(virtual_chunks_url));
+
+                let query_data = DataQuery::new(cell_ids, data_var, query_coords);
                 let store_target = StoreTarget::new(url, None, StoreType::Icechunk, None);
 
                 #[cfg(target_arch = "wasm32")]

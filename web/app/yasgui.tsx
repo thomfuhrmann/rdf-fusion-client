@@ -25,8 +25,7 @@ async function getRdfFusionClient() {
 	return clientPromise;
 }
 
-const DEFAULT_QUERY = `    
-PREFIX a5: <https://a5geo.org/>
+const DEFAULT_QUERY = `PREFIX a5: <https://a5geo.org/>
 PREFIX hzb: <https://resource.geosphere.at/hzb/>
 
 SELECT ?cell (<https://geosphere.at/fetchGeoZarr>(?cell, '{"time":{"Range":{"start":"2025-09-01T00:00:00Z","end":"2025-12-01T00:00:00Z"}}}', 'RR') AS ?cellValue)
@@ -38,17 +37,6 @@ type SparqlTerm =
 	| { type: "uri"; value: string }
 	| { type: "bnode"; value: string }
 	| { type: "literal"; value: string; datatype?: string; "xml:lang"?: string };
-
-type SparqlBinding = Record<string, SparqlTerm>;
-
-interface SparqlJsonResult {
-	head: {
-		vars: string[];
-	};
-	results: {
-		bindings: SparqlBinding[];
-	};
-}
 
 function parseTerm(raw: string): SparqlTerm {
 	if (typeof raw !== "string") {
@@ -140,15 +128,6 @@ function toSparqlJson(result: { variables: never[]; solutions: never[] }) {
 	};
 }
 
-function clearYasrTable(yasr: {
-	setResponse: (response: unknown, duration?: number) => void;
-}) {
-	yasr.setResponse({
-		head: { vars: [] },
-		results: { bindings: [] },
-	});
-}
-
 const SparqlEditor = () => {
 	const yasqeRef = useRef<HTMLDivElement | null>(null);
 	const yasrRef = useRef<HTMLDivElement | null>(null);
@@ -161,6 +140,10 @@ const SparqlEditor = () => {
 
 		const yasr = new Yasr(yasrRef.current, {
 			defaultPlugin: "Table",
+			pluginOrder: ["Table"],
+			plugins: {
+				response: { enabled: false },
+			},
 		});
 
 		const yasqe = new Yasqe(yasqeRef.current, {
@@ -176,7 +159,11 @@ const SparqlEditor = () => {
 		yasqe.query = async () => {
 			const query = yasqe.getValue();
 			const start = performance.now();
-			clearYasrTable(yasr);
+
+			yasr.results = undefined;
+			if (yasr.resultsEl) {
+				yasr.resultsEl.innerHTML = "";
+			}
 
 			try {
 				getRdfFusionClient()
@@ -188,7 +175,6 @@ const SparqlEditor = () => {
 					})
 					.catch(() => {});
 			} catch (err) {
-				console.log("error");
 				yasr.setResponse({
 					error: err instanceof Error ? err.message : String(err),
 				});
