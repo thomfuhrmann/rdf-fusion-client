@@ -53,6 +53,7 @@ mod tests {
             .build();
 
         let json_coords = serde_json::to_string(&query_coords).unwrap();
+        console_log!("{json_coords:?}");
 
         let query = format!(
             r#"

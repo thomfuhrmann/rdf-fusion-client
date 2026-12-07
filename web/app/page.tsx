@@ -4,6 +4,22 @@ import dynamic from "next/dynamic";
 
 const SparqlEditor = dynamic(() => import("./yasgui"), { ssr: false });
 
+const sparqlQuery = `
+<https://geosphere.at/fetchGeoZarr>(?cell, '{"time": {"Point":  "2025-09-01"}}', 'RR')
+`;
+
+const sparqlRangeQuery = `
+<https://geosphere.at/fetchGeoZarr>(?cell, '{"time":{"Range":{"start":"2025-09-01","end":"2025-12-01"}}}', 'RR')
+`;
+
+export function SparqlQueryBlock({ query = sparqlQuery }: { query?: string }) {
+	return (
+		<pre className="max-w-full overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm leading-relaxed text-slate-100">
+			<code className="font-mono whitespace-pre">{query}</code>
+		</pre>
+	);
+}
+
 export default function Home() {
 	return (
 		<div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -55,9 +71,8 @@ export default function Home() {
 						retrieved coordinate values.
 					</p>
 				</div>
-				<pre>
-					<code>function greet(name) return `Hello, name!`;</code>
-				</pre>
+				<SparqlQueryBlock></SparqlQueryBlock>
+				<SparqlQueryBlock query={sparqlRangeQuery}></SparqlQueryBlock>
 				<SparqlEditor></SparqlEditor>
 				<div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
 					<a
