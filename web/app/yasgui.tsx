@@ -1,41 +1,94 @@
+"use client";
+
+import TablePlugin from "@matdata/yasgui-table-plugin";
 import Yasqe from "@matdata/yasqe";
 import Yasr from "@matdata/yasr";
 import { useEffect, useRef } from "react";
+
 import "@matdata/yasqe/build/yasqe.min.css";
 import "@matdata/yasr/build/yasr.min.css";
+import "@matdata/yasgui-table-plugin/dist/yasgui-table-plugin.min.css";
 
-interface SparqlEditorProps {
-	initialQuery?: string;
-	onExecute: (sparql: string) => Promise<string | object>;
-}
+Yasr.registerPlugin("Table", TablePlugin);
 
-export function SparqlEditor({ initialQuery, onExecute }: SparqlEditorProps) {
+const sparqlJson = {
+	head: {
+		vars: ["subject", "label", "count"],
+	},
+	results: {
+		bindings: [
+			{
+				subject: {
+					type: "uri",
+					value: "https://example.org/resource/1",
+				},
+				label: {
+					type: "literal",
+					value: "Granite",
+					"xml:lang": "en",
+				},
+				count: {
+					type: "literal",
+					value: "42",
+					datatype: "http://www.w3.org/2001/XMLSchema#integer",
+				},
+			},
+			{
+				subject: {
+					type: "uri",
+					value: "https://example.org/resource/1",
+				},
+				label: {
+					type: "literal",
+					value: "Iron",
+					"xml:lang": "en",
+				},
+				count: {
+					type: "literal",
+					value: "45",
+					datatype: "http://www.w3.org/2001/XMLSchema#integer",
+				},
+			},
+		],
+	},
+};
+
+const SparqlEditor = () => {
 	const yasqeRef = useRef<HTMLDivElement | null>(null);
 	const yasrRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		if (!yasqeRef.current || !yasrRef.current) return;
 
-		const yasr = new Yasr(yasrRef.current);
+		yasqeRef.current.innerHTML = "";
+		yasrRef.current.innerHTML = "";
 
-		const yasqe = new Yasqe(yasqeRef.current, {
-			// Prevent YASQE from saving/restoring endpoint URLs or firing default HTTP requests
-			requestConfig: { endpoint: "" },
+		const yasr = new Yasr(yasrRef.current, {
+			defaultPlugin: "Table",
 		});
 
-		if (initialQuery) {
-			yasqe.setValue(initialQuery);
+		const yasqe = new Yasqe(yasqeRef.current, {
+			requestConfig: { endpoint: "" },
+			showShareButton: false,
+			showMapButton: false,
+			showFullscreenButton: false,
+			showSnippetsBar: false,
+		});
+
+		async function onExecute(query: string) {
+			void query;
+			return sparqlJson;
 		}
 
-		// Override YASQE's query execution function directly
 		yasqe.query = async () => {
 			const sparql = yasqe.getValue();
 			const start = performance.now();
 
 			try {
-				const response = await onExecute(sparql);
+				const result = await onExecute(sparql);
 				const duration = Math.round(performance.now() - start);
-				yasr.setResponse(response, duration);
+
+				yasr.setResponse(result, duration);
 			} catch (err) {
 				yasr.setResponse({
 					error: err instanceof Error ? err.message : String(err),
@@ -43,11 +96,8 @@ export function SparqlEditor({ initialQuery, onExecute }: SparqlEditorProps) {
 			}
 		};
 
-		return () => {
-			yasqeRef.current?.replaceChildren();
-			yasrRef.current?.replaceChildren();
-		};
-	}, [initialQuery, onExecute]);
+		return () => {};
+	}, []);
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -55,4 +105,6 @@ export function SparqlEditor({ initialQuery, onExecute }: SparqlEditorProps) {
 			<div ref={yasrRef} />
 		</div>
 	);
-}
+};
+
+export default SparqlEditor;

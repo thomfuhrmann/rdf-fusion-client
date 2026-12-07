@@ -207,6 +207,24 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                 };
 
                 match data {
+                    SampledData::I16(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
                     SampledData::I32(data) => {
                         let literals = data
                             .into_iter()
@@ -225,7 +243,133 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
 
                         Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
                     }
-                    _ => return Err(DataFusionError::Execution("Unexpected data type".into())),
+                    SampledData::I64(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::U8(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::U16(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::U32(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::U64(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::F32(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::F64(data) => {
+                        let literals = data
+                            .into_iter()
+                            .map(|sample| RdfLiteral::from_sample(sample, coords.clone()))
+                            .collect::<Result<Vec<_>, _>>()
+                            .map_err(|e| {
+                                DataFusionError::External(Box::new(std::io::Error::other(
+                                    e.to_string(),
+                                )))
+                            })?;
+                        let array = RdfLiteral::into_unknown_family_array(literals)?;
+                        let tf_arr = self
+                            .encodings
+                            .typed_family()
+                            .create_array_from_family(array)?;
+
+                        Ok(ColumnarValue::Array(tf_arr.into_array_ref()))
+                    }
+                    SampledData::None => Ok(ColumnarValue::Scalar(ScalarValue::Null)),
                 }
             }
             _ => exec_err!("A5GeoZarrUdf was called with an unsupported encoding"),

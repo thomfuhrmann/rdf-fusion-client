@@ -17,4 +17,4 @@ wasm-build:
     export CFLAGS="" 
     export CXXFLAGS=""
     cd wasm
-    cargo build --target wasm32-unknown-unknown
+    wasm-pack build --out-dir ../web/pkg
