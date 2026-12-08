@@ -33,6 +33,9 @@ export function FetchGeoZarrDocs() {
 				<h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
 					Arguments
 				</h3>
+				<pre className="overflow-x-auto rounded bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+					<code>{`<https://geosphere.at/fetchGeoZarr>(?url, ?dataVariable, ?cell, ?queryCoords)`}</code>
+				</pre>
 				<div className="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
 					<table className="w-full text-left text-sm">
 						<thead className="bg-slate-50 text-xs font-medium text-slate-600 dark:bg-slate-900 dark:text-slate-300">
@@ -45,10 +48,10 @@ export function FetchGeoZarrDocs() {
 						<tbody className="divide-y divide-slate-200 dark:divide-slate-800">
 							<tr>
 								<td className="px-4 py-2.5 font-mono text-xs font-medium">
-									url
+									?url
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-									named node
+									string
 								</td>
 								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
 									URL of the remote Zarr or Icechunk store
@@ -56,7 +59,7 @@ export function FetchGeoZarrDocs() {
 							</tr>
 							<tr>
 								<td className="px-4 py-2.5 font-mono text-xs font-medium">
-									data variable
+									?dataVariable
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
 									string
@@ -67,10 +70,10 @@ export function FetchGeoZarrDocs() {
 							</tr>
 							<tr>
 								<td className="px-4 py-2.5 font-mono text-xs font-medium">
-									cell
+									?cell
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-									named node
+									named node | variable
 								</td>
 								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
 									spatial cell identifier given as a named node or variable
@@ -78,7 +81,7 @@ export function FetchGeoZarrDocs() {
 							</tr>
 							<tr>
 								<td className="px-4 py-2.5 font-mono text-xs font-medium">
-									coordinates
+									?queryCoords
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
 									string
