@@ -141,7 +141,7 @@ export default function Home() {
 			<main className="flex flex-1 w-full max-w-5xl flex-col items-center justify-between gap-4 py-24 px-16 bg-white dark:bg-black sm:items-start">
 				<div className="flex flex-col items-center gap-4 text-center sm:items-start sm:text-left">
 					<h1 className="max-w-l text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-						RDF Fusion query engine
+						RDF Fusion and GeoZarr query engine
 					</h1>
 					<p className="max-w-l text-lg leading-8 text-zinc-600 dark:text-zinc-400">
 						This proof of concept demonstrates the integation of external data
