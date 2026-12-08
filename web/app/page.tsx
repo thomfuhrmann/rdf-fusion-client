@@ -21,6 +21,18 @@ export function FetchGeoZarrDocs() {
 				<h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
 					Example Calls
 				</h3>
+				<p className="text-sm text-slate-600 dark:text-slate-400">
+					The data variable that is queried in the examples is part of the{" "}
+					<a
+						href="https://data.hub.geosphere.at/en/dataset/spartacus-v3-1q-1km"
+						className="font-medium text-zinc-950 dark:text-zinc-50"
+					>
+						SPARTACUS-v3 (1 q): Seasonal climate data for Austria
+					</a>{" "}
+					dataset. Specifically, RR represents the precipitation sum in kg/m^2
+					derived from daily sums measured between 07:00 CET of the respective
+					day and 07:00 CET of the following day.
+				</p>
 				<pre className="overflow-x-auto rounded bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
 					<code>{`<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{"time":{"Range":{"start":"2025-09-01","end":"2025-12-01"}}}')`}</code>
 				</pre>
@@ -113,6 +125,10 @@ export function FetchGeoZarrDocs() {
 						<code className="font-mono">&quot;2025-09-01T00:00:00Z&quot;</code>)
 						for time bounds.
 					</li>
+					<li>
+						Range queries accept null values, which are interpreted as open
+						ended intervals.
+					</li>
 				</ul>
 			</div>
 		</section>
@@ -159,15 +175,22 @@ export default function Home() {
 						>
 							GeoZarr
 						</a>{" "}
-						data stores. Both regular Zarr and{" "}
+						stores. Both regular Zarr and{" "}
 						<a
 							href="https://icechunk.io"
 							className="font-medium text-zinc-950 dark:text-zinc-50"
 						>
 							Icechunk
 						</a>{" "}
-						storage backends are supported. The results of GeoZarr queries are
-						presented as{" "}
+						storage backends are supported. The GeoZarr store is sampled in
+						space at the centroids of the{" "}
+						<a
+							href="https://a5geo.org"
+							className="font-medium text-zinc-950 dark:text-zinc-50"
+						>
+							A5
+						</a>{" "}
+						cells. The results of GeoZarr queries are presented as{" "}
 						<a
 							href="https://neverblink-oss.github.io/rdf-tensor/"
 							className="font-medium text-zinc-950 dark:text-zinc-50"

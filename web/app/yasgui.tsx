@@ -186,7 +186,7 @@ const SparqlEditor = () => {
 	}, []);
 
 	return (
-		<div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+		<div className="flex flex-col gap-1">
 			<div ref={yasqeRef} />
 			<div ref={yasrRef} />
 		</div>
