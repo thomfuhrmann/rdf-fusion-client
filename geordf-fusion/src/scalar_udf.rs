@@ -18,11 +18,13 @@ use rdf_fusion::encoding::{
     TermEncoding, detect_encoding_from_types,
 };
 use rdf_fusion::extensions::functions::FunctionName;
+use rdf_fusion::functions::scalar::SparqlUDFArity;
 use rdf_fusion::functions::scalar::args::ScalarSparqlFunctionArgs;
 use rdf_fusion::functions::scalar::signature::SparqlUDFTypeSignatureBuilder;
 use std::collections::HashMap;
 use std::fmt::{Debug, Formatter};
 use std::hash::Hasher;
+use std::num::NonZeroUsize;
 use std::str::FromStr;
 use std::sync::Arc;
 use thiserror::Error;
@@ -56,7 +58,7 @@ impl A5GeoZarrUdf {
     pub fn new(encodings: RdfFusionEncodings) -> Self {
         let type_signature = SparqlUDFTypeSignatureBuilder::new()
             .with_supported_encoding(encodings.typed_family().as_ref())
-            .with_ternary_arity()
+            .with_arity(SparqlUDFArity::Fixed(NonZeroUsize::new(4).unwrap()))
             .build();
         Self {
             encodings,
@@ -111,7 +113,7 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
     }
 
     async fn invoke_async_with_args(&self, args: ScalarFunctionArgs) -> DFResult<ColumnarValue> {
-        if args.args.len() != 3 {
+        if args.args.len() != 4 {
             return Err(DataFusionError::Execution(
                 "Invalid number of arguments".into(),
             ));
@@ -121,8 +123,29 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
 
         match args.downcast_arrays() {
             Some(DowncastEncodingArgs::TypedFamily(args)) => {
+                // parse url of zarr or icechunk store
+                let url_enc = args.args()[0].clone();
+                let url_str = unwrap_string(url_enc, args.number_rows());
+                let Some(url_str) = url_str else {
+                    return Err(DataFusionError::Execution(
+                        "Invalid query coordinates".into(),
+                    ));
+                };
+                let url = Url::parse(&url_str).map_err(|_| {
+                    DataFusionError::Execution("Could not parse object store URL".into())
+                })?;
+
+                // parse data variable
+                let datum = args.args()[1].clone();
+                let data_var = unwrap_string(datum, args.number_rows());
+                let Some(data_var) = data_var else {
+                    return Err(DataFusionError::Execution(
+                        "Invalid data variable argument".into(),
+                    ));
+                };
+
                 // parse cell ids
-                let array = args.args()[0].clone();
+                let array = args.args()[2].clone();
                 let cell_ids =
                     if let Some(child) = array.try_get_homogeneous_child(args.number_rows()) {
                         match child.as_downcast_array() {
@@ -139,7 +162,7 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                     };
 
                 // parse query coordinates
-                let datum = args.args()[1].clone();
+                let datum = args.args()[3].clone();
                 let datum_str = unwrap_string(datum, args.number_rows());
                 let Some(datum_str) = datum_str else {
                     return Err(DataFusionError::Execution(
@@ -151,21 +174,12 @@ impl AsyncScalarUDFImpl for A5GeoZarrUdf {
                         DataFusionError::Execution(format!("Failed to parse QueryCoords JSON: {e}"))
                     })?;
 
-                // parse data variable
-                let datum = args.args()[2].clone();
-                let data_var = unwrap_string(datum, args.number_rows());
-                let Some(data_var) = data_var else {
-                    return Err(DataFusionError::Execution(
-                        "Invalid data variable argument".into(),
-                    ));
-                };
-
-                let url = Url::parse(
-                    "https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr",
-                )
-                .map_err(|_| {
-                    DataFusionError::Execution("Could not parse object store URL".into())
-                })?;
+                // let url = Url::parse(
+                //     "https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr",
+                // )
+                // .map_err(|_| {
+                //     DataFusionError::Execution("Could not parse object store URL".into())
+                // })?;
 
                 // let virtual_chunks_url = Url::parse("https://public.hub.geosphere.at/")
                 //     .map_err(|e| DataFusionError::External(Box::new(e)))?;
@@ -441,7 +455,7 @@ fn unwrap_string(datum: EncodingDatum<TypedFamilyEncoding>, num_rows: usize) -> 
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use crate::scalar_udf::A5GeoZarrUdf;
 
@@ -450,5 +464,79 @@ mod tests {
     #[test]
     fn test_send() {
         assert_send_sync::<A5GeoZarrUdf>();
+    }
+
+    use a5_geozarr::query::QueryCoordsBuilder;
+    use datafusion::logical_expr::async_udf::AsyncScalarUDF;
+    use insta::assert_snapshot;
+    use rdf_fusion::common::RdfFormat;
+    use rdf_fusion::execution::results::QueryResultsFormat;
+    use rdf_fusion::storage::rdf_files::RdfFileScanOptions;
+    use rdf_fusion::store::Store;
+    use std::sync::Arc;
+
+    #[tokio::test]
+    async fn test_fetch() -> Result<(), Box<dyn std::error::Error>> {
+        let store = Store::new_in_memory();
+        let file = tokio::fs::File::open("../data/a5_15_hzb_fid_13987_uncompact.ttl")
+            .await
+            .unwrap();
+
+        store
+            .load_from_reader(file, RdfFileScanOptions::with_format(RdfFormat::Turtle))
+            .await?;
+
+        let context = store.context();
+        let _ = context.functions().register_udf(Arc::new(
+            AsyncScalarUDF::new(Arc::new(A5GeoZarrUdf::new(context.encodings().clone())))
+                .into_scalar_udf(),
+        ));
+
+        let query_coords = QueryCoordsBuilder::new()
+            .insert_range_dt_str(
+                "time",
+                Some("2025-09-01T00:00:00Z"),
+                Some("2025-12-01T00:00:00Z"),
+            )
+            .unwrap()
+            .build();
+
+        let json_coords = serde_json::to_string(&query_coords).unwrap();
+
+        let query = format!(
+            r#"
+PREFIX a5: <https://a5geo.org/>
+PREFIX hzb: <https://resource.geosphere.at/hzb/>
+
+SELECT ?cell ?cellValue
+WHERE {{
+    {{
+        SELECT ?cell (<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{json_coords}') AS ?cellValue)
+        WHERE {{
+            hzb:2-370-87-25-0-0-0-0-0 a5:hasCell ?cell .
+        }}
+        ORDER BY ASC(STR(?cell))
+    }}
+}}
+LIMIT 5
+    "#
+        );
+
+        let result = store.query(&query).await?;
+
+        let mut buffer = Vec::new();
+        result.write(&mut buffer, QueryResultsFormat::Tsv).await?;
+        let output = String::from_utf8(buffer)?;
+
+        assert_snapshot!(output, @r#"
+        ?cell	?cellValue
+        <https://a5geo.org/7680299144958705664>	"{\"type\":\"int32\",\"shape\":[2],\"data\":[1292,948],\"coords\":{\"time\":{\"DateTime\":[\"2025-09-01T00:00:00Z\",\"2025-12-01T00:00:00Z\"]}}}"^^<https://w3id.org/rdf-tensor/vocab#DataTensor>
+        <https://a5geo.org/7680299149253672960>	"{\"type\":\"int32\",\"shape\":[2],\"data\":[1292,948],\"coords\":{\"time\":{\"DateTime\":[\"2025-09-01T00:00:00Z\",\"2025-12-01T00:00:00Z\"]}}}"^^<https://w3id.org/rdf-tensor/vocab#DataTensor>
+        <https://a5geo.org/7680299150327414784>	"{\"type\":\"int32\",\"shape\":[2],\"data\":[1292,948],\"coords\":{\"time\":{\"DateTime\":[\"2025-09-01T00:00:00Z\",\"2025-12-01T00:00:00Z\"]}}}"^^<https://w3id.org/rdf-tensor/vocab#DataTensor>
+        <https://a5geo.org/7680299151401156608>	"{\"type\":\"int32\",\"shape\":[2],\"data\":[1292,948],\"coords\":{\"time\":{\"DateTime\":[\"2025-09-01T00:00:00Z\",\"2025-12-01T00:00:00Z\"]}}}"^^<https://w3id.org/rdf-tensor/vocab#DataTensor>
+        <https://a5geo.org/7680299152474898432>	"{\"type\":\"int32\",\"shape\":[2],\"data\":[1292,948],\"coords\":{\"time\":{\"DateTime\":[\"2025-09-01T00:00:00Z\",\"2025-12-01T00:00:00Z\"]}}}"^^<https://w3id.org/rdf-tensor/vocab#DataTensor>
+        "#);
+
+        Ok(())
     }
 }

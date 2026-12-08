@@ -22,10 +22,10 @@ export function FetchGeoZarrDocs() {
 					Example Calls
 				</h3>
 				<pre className="overflow-x-auto rounded bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
-					<code>{`<https://geosphere.at/fetchGeoZarr>(?cell, '{"time":{"Range":{"start":"2025-09-01","end":"2025-12-01"}}}', 'RR')`}</code>
+					<code>{`<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{"time":{"Range":{"start":"2025-09-01","end":"2025-12-01"}}}')`}</code>
 				</pre>
 				<pre className="overflow-x-auto rounded bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
-					<code>{`<https://geosphere.at/fetchGeoZarr>(?cell, '{"time":{"Point":"2025-09-01"}}', 'RR')`}</code>
+					<code>{`<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{"time":{"Point":"2025-09-01"}}')`}</code>
 				</pre>
 			</div>
 
@@ -45,13 +45,35 @@ export function FetchGeoZarrDocs() {
 						<tbody className="divide-y divide-slate-200 dark:divide-slate-800">
 							<tr>
 								<td className="px-4 py-2.5 font-mono text-xs font-medium">
+									url
+								</td>
+								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+									named node
+								</td>
+								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+									URL of the remote Zarr or Icechunk store
+								</td>
+							</tr>
+							<tr>
+								<td className="px-4 py-2.5 font-mono text-xs font-medium">
+									data variable
+								</td>
+								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+									string
+								</td>
+								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
+									name of the dataset variable
+								</td>
+							</tr>
+							<tr>
+								<td className="px-4 py-2.5 font-mono text-xs font-medium">
 									cell
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-									named node | variable
+									named node
 								</td>
 								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
-									Spatial cell identifier given as a named node or variable.
+									spatial cell identifier given as a named node or variable
 								</td>
 							</tr>
 							<tr>
@@ -59,31 +81,11 @@ export function FetchGeoZarrDocs() {
 									coordinates
 								</td>
 								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-									JSON-string
-								</td>
-								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
-									Single-quoted JSON string defining dimension filters or ranges
-									(for example, a{" "}
-									<code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs dark:bg-slate-800">
-										time
-									</code>{" "}
-									range).
-								</td>
-							</tr>
-							<tr>
-								<td className="px-4 py-2.5 font-mono text-xs font-medium">
-									variable
-								</td>
-								<td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
 									string
 								</td>
 								<td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">
-									Single-quoted name of the target variable or array in the
-									GeoZarr dataset (for example,{" "}
-									<code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs dark:bg-slate-800">
-										&apos;RR&apos;
-									</code>
-									).
+									JSON string defining dimensional slices (either point or
+									interval)
 								</td>
 							</tr>
 						</tbody>
@@ -104,8 +106,9 @@ export function FetchGeoZarrDocs() {
 					</li>
 					<li>
 						Use ISO date or timestamp strings (such as{" "}
-						<code className="font-mono">&quot;2025-09-01&quot;</code>) for time
-						bounds.
+						<code className="font-mono">&quot;2025-09-01&quot;</code> or{" "}
+						<code className="font-mono">&quot;2025-09-01T00:00:00Z&quot;</code>)
+						for time bounds.
 					</li>
 				</ul>
 			</div>
@@ -130,8 +133,8 @@ export default function Home() {
 						>
 							RDF Fusion
 						</a>{" "}
-						query engine. In addition to regular RDF data sources, which can be
-						either{" "}
+						query engine. In addition to regular RDF data storage supported by
+						RDF Fusion, which can be either{" "}
 						<a
 							href="https://parquet.apache.org/"
 							className="font-medium text-zinc-950 dark:text-zinc-50"
@@ -153,7 +156,15 @@ export default function Home() {
 						>
 							GeoZarr
 						</a>{" "}
-						data sources. The results of GeoZarr queries are presented as{" "}
+						data stores. Both regular Zarr and{" "}
+						<a
+							href="https://icechunk.io"
+							className="font-medium text-zinc-950 dark:text-zinc-50"
+						>
+							Icechunk
+						</a>{" "}
+						storage backends are supported. The results of GeoZarr queries are
+						presented as{" "}
 						<a
 							href="https://neverblink-oss.github.io/rdf-tensor/"
 							className="font-medium text-zinc-950 dark:text-zinc-50"

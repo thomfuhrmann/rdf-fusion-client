@@ -60,7 +60,7 @@ mod tests {
     PREFIX a5: <https://a5geo.org/>
     PREFIX hzb: <https://resource.geosphere.at/hzb/>
 
-    SELECT ?cell (<https://geosphere.at/fetchGeoZarr>(?cell, '{json_coords}', 'RR') AS ?cellValue)
+    SELECT ?cell (<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{json_coords}') AS ?cellValue)
     WHERE {{
         hzb:2-370-87-25-0-0-0-0-0 a5:hasCell ?cell .
     }}
@@ -68,9 +68,6 @@ mod tests {
         );
 
         let result = client.query(&query, 10).await?;
-        // let result = client
-        //     .query("SELECT ?s ?p ?o WHERE { ?s ?p ?o }", 10)
-        //     .await?;
         console_log!("Result: {result:?}");
         Ok(())
     }

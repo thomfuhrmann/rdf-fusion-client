@@ -12,12 +12,12 @@ repository = "https://github.om/thomfuhrmann/rdf-fusion-client"
 homepage = "https://gis.geosphere.at"
 
 [workspace.dependencies]
-anyhow = "1.0.105"
 a5-geozarr = { git = "https://github.com/thomfuhrmann/a5-geozarr.git" }
 async-trait = "0.1.92"
 console_error_panic_hook = "0.1"
 datafusion = "56.0.0"
 futures = "0.3.34"
+insta = "1.49.0"
 ndarray = "0.17.2"
 rdf-fusion = { git = "https://github.com/tschwarzinger/rdf-fusion" }
 rdf-fusion-wasm = { git = "https://github.com/tschwarzinger/rdf-fusion" }

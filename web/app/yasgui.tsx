@@ -27,8 +27,9 @@ async function getRdfFusionClient() {
 
 const DEFAULT_QUERY = `PREFIX a5: <https://a5geo.org/>
 PREFIX hzb: <https://resource.geosphere.at/hzb/>
+PREFIX geo: <https://geosphere.at/>
 
-SELECT ?cell (<https://geosphere.at/fetchGeoZarr>(?cell, '{"time":{"Range":{"start":"2025-09-01T00:00:00Z","end":"2025-12-01T00:00:00Z"}}}', 'RR') AS ?cellValue)
+SELECT ?cell (<https://geosphere.at/fetchGeoZarr>('https://webgis.geoinformation.dev/geozarr/spartacus_mat.icechunk.zarr', 'RR', ?cell, '{"time":{"Range":{"start":"2025-09-01T00:00:00Z","end":"2025-12-01T00:00:00Z"}}}') AS ?cellValue)
 WHERE {
     hzb:2-370-87-25-0-0-0-0-0 a5:hasCell ?cell .
 }`;
