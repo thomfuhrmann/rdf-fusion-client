@@ -99,6 +99,9 @@ impl IntoTensorValue for f64 {
 }
 
 #[derive(Debug)]
+pub struct RdfTensorLiteral {}
+
+#[derive(Debug)]
 pub struct RdfLiteral {
     pub value: String,
     pub datatype: &'static str,

@@ -14,6 +14,7 @@ description = "UDF definitions for GeoZarr integration into RDF-Fusion"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+bytemuck.workspace = true
 rdf-fusion.workspace = true
 datafusion.workspace = true
 url.workspace = true
@@ -22,6 +23,7 @@ a5-geozarr.workspace = true
 async-trait.workspace = true
 futures.workspace = true
 ndarray.workspace = true
+oxrdf.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
